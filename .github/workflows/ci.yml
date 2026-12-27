@@ -15,7 +15,13 @@ jobs:
           dotnet-version: 10.0.x
       - name: Restore
         run: dotnet restore CoinTrack.sln
+      - name: Scaffold EF model diagnostic
+        run: |
+          dotnet tool restore
+          dotnet ef migrations add PendingModelDiagnostic --project src/CoinTrack.Web --startup-project src/CoinTrack.Web --output-dir Data/DiagnosticMigrations --verbose
+          echo "=== GENERATED MIGRATION ==="
+          find src/CoinTrack.Web/Data/DiagnosticMigrations -type f -maxdepth 1 -print -exec cat {} \;
       - name: Build
-        run: dotnet build CoinTrack.sln --configuration Release --no-restore
+        run: dotnet build CoinTrack.sln --configuration Release
       - name: Test
         run: dotnet test CoinTrack.sln --configuration Release --no-build --logger "console;verbosity=normal"
