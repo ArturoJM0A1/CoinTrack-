@@ -1,0 +1,28 @@
+@model IReadOnlyList<Goal>
+@{ ViewData["Title"] = "Metas de ahorro"; }
+<section class="page-heading">
+    <div><p class="eyebrow">PLANIFICACIÓN</p><h1>Metas de ahorro</h1><p class="muted">Define objetivos y sigue el avance de cada uno.</p></div>
+    <a class="button primary" asp-action="Create">+ Nueva meta</a>
+</section>
+@if (Model.Count == 0)
+{
+    <div class="panel empty-state">Aún no hay metas. Crea una para empezar a ahorrar con intención.</div>
+}
+else
+{
+    <section class="goal-grid">
+    @foreach (var goal in Model)
+    {
+        <article class="panel goal-card">
+            <div class="goal-topline"><div><p class="eyebrow">@goal.Account.Name</p><h2>@goal.Name</h2></div><span class="status">@goal.Status</span></div>
+            @if (!string.IsNullOrWhiteSpace(goal.Description)) { <p class="muted">@goal.Description</p> }
+            <div class="progress-track"><div class="progress-fill" style="width:@(Math.Clamp(goal.ProgressPercentage, 0m, 100m).ToString("0.##", CultureInfo.InvariantCulture))%"></div></div>
+            <div class="goal-bottomline"><span>@goal.ProgressPercentage.ToString("N1")% completado</span><strong>@goal.AccumulatedAmount.ToString("N2") / @goal.TargetAmount.ToString("N2") @goal.Account.Currency</strong></div>
+            <div class="stat-line"><span>Dinero faltante</span><strong>@goal.RemainingAmount.ToString("N2") @goal.Account.Currency</strong></div>
+            <div class="stat-line"><span>Fecha límite</span><strong>@(goal.Deadline?.ToString("dd/MM/yyyy") ?? "Sin fecha")</strong></div>
+            @if (goal.AllowExcess) { <p class="muted small">Esta meta permite excedentes.</p> }
+            <a class="text-link" asp-controller="Projections" asp-action="Index">Calcular proyección de ahorro</a>
+        </article>
+    }
+    </section>
+}

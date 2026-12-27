@@ -1,0 +1,69 @@
+@model FinancialSummary
+@{
+    ViewData["Title"] = "Resumen financiero";
+}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">VISTA GENERAL</p>
+        <h1>Tu dinero, bajo control.</h1>
+        <p class="muted">Resumen actualizado de tus cuentas, movimientos y objetivos.</p>
+    </div>
+    <a class="button primary" asp-controller="Transactions" asp-action="Create">+ Registrar movimiento</a>
+</section>
+<section class="metric-grid">
+    <article class="metric-card featured">
+        <span class="metric-label">Saldo disponible</span>
+        <strong class="metric-value">@Model.AvailableBalance.ToString("N2")</strong>
+        <span class="metric-note">Suma de todas las cuentas</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Dinero en metas</span>
+        <strong class="metric-value">@Model.SavedInGoals.ToString("N2")</strong>
+        <span class="metric-note">Ahorro acumulado</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Metas activas</span>
+        <strong class="metric-value">@Model.ActiveGoals</strong>
+        <span class="metric-note">Objetivos pendientes</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Cumplimiento general</span>
+        <strong class="metric-value">@Model.OverallProgressPercentage.ToString("N1")%</strong>
+        <span class="metric-note">Acumulado frente al total objetivo</span>
+    </article>
+</section>
+<section class="two-column section-gap">
+    <article class="panel">
+        <div class="panel-heading">
+            <div><p class="eyebrow">OBJETIVOS</p><h2>Progreso de tus metas</h2></div>
+            <a class="text-link" asp-controller="Goals" asp-action="Index">Ver todas</a>
+        </div>
+        @if (Model.Goals.Count == 0)
+        {
+            <p class="empty-state">Todavía no tienes metas. Crea un objetivo para empezar a planificar tu ahorro.</p>
+            <a class="button secondary" asp-controller="Goals" asp-action="Create">Crear primera meta</a>
+        }
+        else
+        {
+            @foreach (var goal in Model.Goals.Take(5))
+            {
+                <div class="goal-row">
+                    <div class="goal-topline"><strong>@goal.Name</strong><span class="status">@goal.Status</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:@(Math.Clamp(goal.ProgressPercentage, 0m, 100m).ToString("0.##", CultureInfo.InvariantCulture))%"></div></div>
+                    <div class="goal-bottomline"><span>@goal.AccumulatedAmount.ToString("N2") / @goal.TargetAmount.ToString("N2") @goal.Currency</span><strong>@goal.ProgressPercentage.ToString("N1")%</strong></div>
+                    <p class="muted small">Faltan @goal.RemainingAmount.ToString("N2") @goal.Currency</p>
+                </div>
+            }
+        }
+    </article>
+    <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">FLUJO DE DINERO</p><h2>Movimientos acumulados</h2></div></div>
+        <div class="stat-line"><span>Total depositado</span><strong class="positive">@Model.TotalDeposited.ToString("N2")</strong></div>
+        <div class="stat-line"><span>Total retirado</span><strong>@Model.TotalWithdrawn.ToString("N2")</strong></div>
+        <div class="stat-line"><span>Saldo disponible</span><strong>@Model.AvailableBalance.ToString("N2")</strong></div>
+        <div class="quick-actions">
+            <a class="button secondary" asp-controller="Accounts" asp-action="Index">Administrar cuentas</a>
+            <a class="button secondary" asp-controller="Projections" asp-action="Index">Proyectar ahorro</a>
+        </div>
+    </article>
+</section>

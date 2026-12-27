@@ -1,0 +1,10 @@
+@model AccountCreateModel
+@{ ViewData["Title"] = "Nueva cuenta"; }
+<section class="page-heading"><div><p class="eyebrow">CUENTAS</p><h1>Crear cuenta</h1><p class="muted">El saldo inicial, si existe, quedará registrado como depósito.</p></div></section>
+<form asp-action="Create" method="post" class="panel form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label asp-for="Name">Nombre de la cuenta</label><input asp-for="Name" /><span asp-validation-for="Name" class="field-error"></span>
+    <label asp-for="Currency">Moneda (código ISO)</label><input asp-for="Currency" maxlength="3" /><span asp-validation-for="Currency" class="field-error"></span>
+    <label asp-for="InitialBalance">Saldo inicial</label><input asp-for="InitialBalance" type="number" min="0" step="0.01" /><span asp-validation-for="InitialBalance" class="field-error"></span>
+    <div class="form-actions"><button class="button primary" type="submit">Guardar cuenta</button><a class="button secondary" asp-action="Index">Cancelar</a></div>
+</form>

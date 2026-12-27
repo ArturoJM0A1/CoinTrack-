@@ -1,0 +1,31 @@
+@model IReadOnlyList<Transaction>
+@{ ViewData["Title"] = "Movimientos"; }
+<section class="page-heading">
+    <div><p class="eyebrow">HISTORIAL</p><h1>Movimientos</h1><p class="muted">Registro de depósitos, retiros y aportaciones a metas.</p></div>
+    <a class="button primary" asp-action="Create">+ Registrar movimiento</a>
+</section>
+<div class="panel">
+@if (Model.Count == 0)
+{
+    <p class="empty-state">Todavía no hay movimientos registrados.</p>
+}
+else
+{
+    <div class="table-wrap"><table>
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>Cuenta</th><th>Meta</th><th>Descripción</th><th class="numeric">Importe</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            var label = item.Type switch { TransactionType.Deposit => "Depósito", TransactionType.Withdrawal => "Retiro", _ => "Aportación a meta" };
+            <tr>
+                <td>@item.Date.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td><span class="pill">@label</span></td>
+                <td>@item.Account.Name</td><td>@(item.Goal?.Name ?? "—")</td>
+                <td>@item.Description</td>
+                <td class="numeric">@item.Amount.ToString("N2") @item.Account.Currency</td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+}
+</div>

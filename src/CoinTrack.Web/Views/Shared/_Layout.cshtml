@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CoinTrack</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">C</span> CoinTrack</a>
+    <nav aria-label="Navegación principal">
+        <a asp-controller="Home" asp-action="Index">Resumen</a>
+        <a asp-controller="Accounts" asp-action="Index">Cuentas</a>
+        <a asp-controller="Goals" asp-action="Index">Metas</a>
+        <a asp-controller="Transactions" asp-action="Index">Movimientos</a>
+        <a asp-controller="Projections" asp-action="Index">Proyecciones</a>
+    </nav>
+</header>
+<main class="container">
+    @if (TempData["Success"] is string message)
+    {
+        <div class="alert success" role="status">@message</div>
+    }
+    @RenderBody()
+</main>
+<footer class="footer">CoinTrack · Control financiero personal · Los importes se gestionan con decimal.</footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,21 @@
+@model TransactionCreateModel
+@{ ViewData["Title"] = "Registrar movimiento"; var accounts = ViewBag.Accounts as IReadOnlyList<Account> ?? Array.Empty<Account>(); var goals = ViewBag.Goals as IReadOnlyList<Goal> ?? Array.Empty<Goal>(); }
+<section class="page-heading"><div><p class="eyebrow">OPERACIÓN FINANCIERA</p><h1>Registrar movimiento</h1><p class="muted">Los cambios de saldo y el historial se guardan juntos.</p></div></section>
+<form asp-action="Create" method="post" class="panel form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <input asp-for="IdempotencyKey" type="hidden" />
+    <label asp-for="AccountId">Cuenta</label>
+    <select asp-for="AccountId">@foreach (var account in accounts) { <option value="@account.Id">@account.Name — @account.CurrentBalance.ToString("N2") @account.Currency</option> }</select>
+    <span asp-validation-for="AccountId" class="field-error"></span>
+    <label asp-for="Type">Tipo de movimiento</label>
+    <select asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()">
+        <option value="">Selecciona el tipo</option>
+    </select>
+    <span asp-validation-for="Type" class="field-error"></span>
+    <label asp-for="Amount">Cantidad</label><input asp-for="Amount" type="number" min="0.01" step="0.01" /><span asp-validation-for="Amount" class="field-error"></span>
+    <label asp-for="GoalId">Meta (solo para aportaciones)</label>
+    <select asp-for="GoalId"><option value="">Sin meta</option>@foreach (var goal in goals) { <option value="@goal.Id">@goal.Name — faltan @goal.RemainingAmount.ToString("N2") @goal.Account.Currency</option> }</select>
+    <label asp-for="Description">Descripción (opcional)</label><input asp-for="Description" /><span asp-validation-for="Description" class="field-error"></span>
+    <p class="muted small">Los retiros y las aportaciones no pueden superar el saldo disponible. Las aportaciones tampoco pueden superar el faltante de una meta, salvo que permita excedentes.</p>
+    <div class="form-actions"><button class="button primary" type="submit">Confirmar movimiento</button><a class="button secondary" asp-action="Index">Cancelar</a></div>
+</form>
