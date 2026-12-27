@@ -4,6 +4,7 @@ using CoinTrack.Web.Services;
 using CoinTrack.Web.Validators;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Xunit;
 
 namespace CoinTrack.Tests;
 

@@ -11,8 +11,10 @@ public sealed class GoalsController(IGoalService goalService, IAccountService ac
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
-        await LoadAccountsAsync(cancellationToken);
-        return View(new GoalCreateModel());
+        var accounts = await accountService.GetAllAsync(cancellationToken);
+        if (accounts.Count == 0) return RedirectToAction("Create", "Accounts");
+        ViewBag.Accounts = accounts;
+        return View(new GoalCreateModel { AccountId = accounts[0].Id });
     }
 
     [HttpPost, ValidateAntiForgeryToken]

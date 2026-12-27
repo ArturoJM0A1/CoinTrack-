@@ -40,23 +40,23 @@ Las pruebas usan SQLite en memoria y ejercitan depósitos, retiros, aportaciones
 ## Reglas e integridad monetaria
 
 - Todo importe se representa en C# con `decimal`. SQLite almacena los importes serializados como texto decimal invariante mediante un `ValueConverter`, evitando aproximaciones binarias de `REAL`.
-- Cada depósito, retiro o aportación genera un registro inmutable en el historial.
+- Cada depósito, retiro o aportación genera un registro en el historial.
 - Retiros y aportaciones actualizan la cuenta y, en su caso, la meta dentro de una transacción de base de datos.
 - El número de versión de la cuenta actúa como token de concurrencia. La clave de idempotencia tiene un índice único para rechazar envíos duplicados.
 - Las metas requieren un objetivo positivo. No aceptan excedentes salvo que se active explícitamente esa opción.
-- Para evitar sumar importes de monedas incompatibles, una instalación usa una sola moneda base. La primera cuenta determina la moneda de las demás; no se realiza conversión cambiaria.
+- La primera cuenta determina la moneda base de la instalación. Las cuentas posteriores deben usar esa moneda para evitar sumar importes incompatibles; no se realiza conversión cambiaria.
 
 ## Migraciones
 
 La migración inicial está incluida y se aplica automáticamente al arrancar con `Database.Migrate()`. Para crear una migración adicional después de modificar los modelos:
 
 ```bash
-dotnet tool install --global dotnet-ef
+dotnet tool restore
 dotnet ef migrations add NombreDelCambio --project src/CoinTrack.Web --startup-project src/CoinTrack.Web
 dotnet ef database update --project src/CoinTrack.Web --startup-project src/CoinTrack.Web
 ```
 
-Antes de aplicar cambios de esquema en una instalación con datos, haz una copia de seguridad de `cointrack.db`.
+La herramienta local `dotnet-ef` está fijada a la versión 10.0.16 para coincidir con EF Core del proyecto. Antes de aplicar cambios de esquema en una instalación con datos, haz una copia de seguridad de `cointrack.db`.
 
 ## Alcance
 

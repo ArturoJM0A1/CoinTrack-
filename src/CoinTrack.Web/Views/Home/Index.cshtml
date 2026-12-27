@@ -1,6 +1,7 @@
 @model FinancialSummary
 @{
     ViewData["Title"] = "Resumen financiero";
+    var currency = Model.Accounts.FirstOrDefault()?.Currency ?? "";
 }
 <section class="page-heading">
     <div>
@@ -10,15 +11,22 @@
     </div>
     <a class="button primary" asp-controller="Transactions" asp-action="Create">+ Registrar movimiento</a>
 </section>
+@if (Model.Accounts.Count == 0)
+{
+    <div class="alert success" role="status">
+        Para comenzar, crea tu primera cuenta. Su moneda será la moneda base de esta instalación.
+        <a class="text-link" asp-controller="Accounts" asp-action="Create">Crear cuenta</a>
+    </div>
+}
 <section class="metric-grid">
     <article class="metric-card featured">
         <span class="metric-label">Saldo disponible</span>
-        <strong class="metric-value">@Model.AvailableBalance.ToString("N2")</strong>
+        <strong class="metric-value">@Model.AvailableBalance.ToString("N2") @currency</strong>
         <span class="metric-note">Suma de todas las cuentas</span>
     </article>
     <article class="metric-card">
         <span class="metric-label">Dinero en metas</span>
-        <strong class="metric-value">@Model.SavedInGoals.ToString("N2")</strong>
+        <strong class="metric-value">@Model.SavedInGoals.ToString("N2") @currency</strong>
         <span class="metric-note">Ahorro acumulado</span>
     </article>
     <article class="metric-card">
@@ -58,9 +66,9 @@
     </article>
     <article class="panel">
         <div class="panel-heading"><div><p class="eyebrow">FLUJO DE DINERO</p><h2>Movimientos acumulados</h2></div></div>
-        <div class="stat-line"><span>Total depositado</span><strong class="positive">@Model.TotalDeposited.ToString("N2")</strong></div>
-        <div class="stat-line"><span>Total retirado</span><strong>@Model.TotalWithdrawn.ToString("N2")</strong></div>
-        <div class="stat-line"><span>Saldo disponible</span><strong>@Model.AvailableBalance.ToString("N2")</strong></div>
+        <div class="stat-line"><span>Total depositado</span><strong class="positive">@Model.TotalDeposited.ToString("N2") @currency</strong></div>
+        <div class="stat-line"><span>Total retirado</span><strong>@Model.TotalWithdrawn.ToString("N2") @currency</strong></div>
+        <div class="stat-line"><span>Saldo disponible</span><strong>@Model.AvailableBalance.ToString("N2") @currency</strong></div>
         <div class="quick-actions">
             <a class="button secondary" asp-controller="Accounts" asp-action="Index">Administrar cuentas</a>
             <a class="button secondary" asp-controller="Projections" asp-action="Index">Proyectar ahorro</a>
