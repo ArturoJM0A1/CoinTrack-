@@ -10,6 +10,8 @@ internal static class MigrationModelBuilder
     internal static void Configure(ModelBuilder modelBuilder)
     {
         modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
+        modelBuilder.HasAnnotation("Relational:MaxIdentifierLength", 64);
+
         var money = new ValueConverter<decimal, string>(
             value => value.ToString(CultureInfo.InvariantCulture),
             value => decimal.Parse(value, NumberStyles.Number, CultureInfo.InvariantCulture));
@@ -17,27 +19,42 @@ internal static class MigrationModelBuilder
         modelBuilder.Entity<Account>(entity =>
         {
             entity.HasKey(x => x.Id);
-            entity.Property(x => x.Name).HasMaxLength(80).IsRequired();
-            entity.Property(x => x.Currency).HasMaxLength(3).IsRequired();
+            entity.Property(x => x.Id).ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property(x => x.Name).HasMaxLength(80).IsRequired().HasColumnType("TEXT");
+            entity.Property(x => x.Currency).HasMaxLength(3).IsRequired().HasColumnType("TEXT");
+            entity.Property(x => x.CreatedAt).HasColumnType("TEXT");
             entity.Property(x => x.CurrentBalance).HasConversion(money).HasColumnType("TEXT");
-            entity.Property(x => x.Version).IsConcurrencyToken();
+            entity.Property(x => x.Version).IsConcurrencyToken().HasColumnType("INTEGER");
         });
+
         modelBuilder.Entity<Goal>(entity =>
         {
             entity.HasKey(x => x.Id);
-            entity.Property(x => x.Name).HasMaxLength(100).IsRequired();
-            entity.Property(x => x.Description).HasMaxLength(500);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property(x => x.Name).HasMaxLength(100).IsRequired().HasColumnType("TEXT");
+            entity.Property(x => x.Description).HasMaxLength(500).IsRequired().HasColumnType("TEXT");
             entity.Property(x => x.TargetAmount).HasConversion(money).HasColumnType("TEXT");
             entity.Property(x => x.AccumulatedAmount).HasConversion(money).HasColumnType("TEXT");
+            entity.Property(x => x.CreatedAt).HasColumnType("TEXT");
+            entity.Property(x => x.Deadline).HasColumnType("TEXT");
+            entity.Property(x => x.AllowExcess).HasColumnType("INTEGER");
+            entity.Property(x => x.AccountId).HasColumnType("TEXT");
             entity.HasOne(x => x.Account).WithMany(x => x.Goals)
                 .HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
         });
+
         modelBuilder.Entity<Transaction>(entity =>
         {
             entity.HasKey(x => x.Id);
-            entity.HasIndex(x => x.IdempotencyKey).IsUnique();
+            entity.Property(x => x.Id).ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property(x => x.IdempotencyKey).HasColumnType("TEXT");
+            entity.Property(x => x.Type).HasColumnType("INTEGER");
             entity.Property(x => x.Amount).HasConversion(money).HasColumnType("TEXT");
-            entity.Property(x => x.Description).HasMaxLength(250);
+            entity.Property(x => x.Date).HasColumnType("TEXT");
+            entity.Property(x => x.Description).HasMaxLength(250).IsRequired().HasColumnType("TEXT");
+            entity.Property(x => x.AccountId).HasColumnType("TEXT");
+            entity.Property(x => x.GoalId).HasColumnType("TEXT");
+            entity.HasIndex(x => x.IdempotencyKey).IsUnique();
             entity.HasOne(x => x.Account).WithMany(x => x.Transactions)
                 .HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Goal).WithMany()
