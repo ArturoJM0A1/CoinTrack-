@@ -41,6 +41,7 @@ internal static class MigrationModelBuilder
             entity.Property(x => x.Deadline).HasColumnType("TEXT");
             entity.Property(x => x.AllowExcess).HasColumnType("INTEGER");
             entity.Property(x => x.AccountId).HasColumnType("TEXT");
+            entity.HasIndex(x => x.AccountId);
             entity.HasOne(x => x.Account).WithMany(x => x.Goals)
                 .HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
         });
@@ -57,6 +58,8 @@ internal static class MigrationModelBuilder
             entity.Property(x => x.Description).HasMaxLength(250).IsRequired().HasColumnType("TEXT");
             entity.Property(x => x.AccountId).HasColumnType("TEXT");
             entity.Property(x => x.GoalId).HasColumnType("TEXT");
+            entity.HasIndex(x => x.AccountId);
+            entity.HasIndex(x => x.GoalId);
             entity.HasIndex(x => x.IdempotencyKey).IsUnique();
             entity.HasOne(x => x.Account).WithMany(x => x.Transactions)
                 .HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
