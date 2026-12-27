@@ -4,15 +4,22 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 namespace CoinTrack.Web.Data.Migrations;
 
+/// <summary>
+/// Migración inicial: crea las tablas, claves foráneas e índices de CoinTrack.
+/// Las modificaciones futuras deben agregarse mediante nuevas migraciones.
+/// </summary>
 [DbContext(typeof(AppDbContext))]
 [Migration("202612270001_InitialCreate")]
 public sealed class InitialCreate : Migration
 {
+    // Reutiliza la misma definición de modelo que usa AppDbContext en ejecución.
     protected override void BuildTargetModel(ModelBuilder modelBuilder) =>
         MigrationModelBuilder.Configure(modelBuilder);
 
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        // Una tabla por entidad. Los importes usan TEXT porque el ValueConverter
+        // guarda decimal como texto invariante para conservar todos sus dígitos.
         migrationBuilder.CreateTable("Accounts",
             columns: table => new
             {
@@ -60,6 +67,7 @@ public sealed class InitialCreate : Migration
                 table.ForeignKey("FK_Transactions_Goals_GoalId", x => x.GoalId, "Goals", "Id", onDelete: ReferentialAction.Restrict);
             });
 
+        // Índices para consultas por relación e idempotencia.
         migrationBuilder.CreateIndex("IX_Goals_AccountId", "Goals", "AccountId");
         migrationBuilder.CreateIndex("IX_Transactions_AccountId", "Transactions", "AccountId");
         migrationBuilder.CreateIndex("IX_Transactions_GoalId", "Transactions", "GoalId");
@@ -68,6 +76,7 @@ public sealed class InitialCreate : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        // Down revierte Up en orden inverso para respetar las claves foráneas.
         migrationBuilder.DropTable("Transactions");
         migrationBuilder.DropTable("Goals");
         migrationBuilder.DropTable("Accounts");

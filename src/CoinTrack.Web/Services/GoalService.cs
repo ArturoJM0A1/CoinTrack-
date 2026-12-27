@@ -4,6 +4,8 @@ using CoinTrack.Web.Models;
 using CoinTrack.Web.Validators;
 using Microsoft.EntityFrameworkCore;
 namespace CoinTrack.Web.Services;
+
+/// <summary>Valida y crea metas vinculadas a una cuenta existente.</summary>
 public sealed class GoalService(AppDbContext database) : IGoalService
 {
     public async Task<IReadOnlyList<Goal>> GetAllAsync(CancellationToken cancellationToken = default) =>
@@ -12,6 +14,7 @@ public sealed class GoalService(AppDbContext database) : IGoalService
     public async Task<Goal> CreateAsync(CreateGoalCommand command, CancellationToken cancellationToken = default)
     {
         FinancialValidator.EnsureGoalTarget(command.TargetAmount);
+
         if (string.IsNullOrWhiteSpace(command.Name) || command.Name.Trim().Length > 100)
             throw new FinancialRuleException("El nombre de la meta es obligatorio y no puede superar 100 caracteres.");
         if ((command.Description ?? string.Empty).Length > 500)
@@ -21,11 +24,16 @@ public sealed class GoalService(AppDbContext database) : IGoalService
 
         var goal = new Goal
         {
-            AccountId = command.AccountId, Name = command.Name.Trim(),
+            AccountId = command.AccountId,
+            Name = command.Name.Trim(),
             Description = (command.Description ?? string.Empty).Trim(),
-            TargetAmount = command.TargetAmount, AccumulatedAmount = 0m,
-            Deadline = command.Deadline?.Date, AllowExcess = command.AllowExcess, CreatedAt = DateTime.UtcNow
+            TargetAmount = command.TargetAmount,
+            AccumulatedAmount = 0m,
+            Deadline = command.Deadline?.Date,
+            AllowExcess = command.AllowExcess,
+            CreatedAt = DateTime.UtcNow
         };
+
         database.Goals.Add(goal);
         await database.SaveChangesAsync(cancellationToken);
         return goal;
