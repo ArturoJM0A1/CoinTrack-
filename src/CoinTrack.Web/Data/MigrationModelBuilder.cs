@@ -18,6 +18,7 @@ internal static class MigrationModelBuilder
 
         modelBuilder.Entity<Account>(entity =>
         {
+            entity.ToTable("Accounts");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedOnAdd().HasColumnType("TEXT");
             entity.Property(x => x.Name).HasMaxLength(80).IsRequired().HasColumnType("TEXT");
@@ -29,6 +30,7 @@ internal static class MigrationModelBuilder
 
         modelBuilder.Entity<Goal>(entity =>
         {
+            entity.ToTable("Goals");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedOnAdd().HasColumnType("TEXT");
             entity.Property(x => x.Name).HasMaxLength(100).IsRequired().HasColumnType("TEXT");
@@ -45,6 +47,7 @@ internal static class MigrationModelBuilder
 
         modelBuilder.Entity<Transaction>(entity =>
         {
+            entity.ToTable("Transactions");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedOnAdd().HasColumnType("TEXT");
             entity.Property(x => x.IdempotencyKey).HasColumnType("TEXT");
