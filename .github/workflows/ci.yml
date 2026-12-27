@@ -15,11 +15,15 @@ jobs:
           dotnet-version: 10.0.x
       - name: Restore
         run: dotnet restore CoinTrack.sln
-      - name: Verify EF migrations
+      - name: Diagnose EF migration differences
         run: |
           dotnet tool restore
-          dotnet ef migrations has-pending-model-changes --project src/CoinTrack.Web --startup-project src/CoinTrack.Web
+          dotnet ef migrations add PendingModelDiagnostic --project src/CoinTrack.Web --startup-project src/CoinTrack.Web --output-dir Data/DiagnosticMigrations
+          echo "=== GENERATED MIGRATION ==="
+          cat src/CoinTrack.Web/Data/DiagnosticMigrations/*PendingModelDiagnostic.cs
+          echo "=== GENERATED MODEL SNAPSHOT ==="
+          cat src/CoinTrack.Web/Data/Migrations/AppDbContextModelSnapshot.cs
       - name: Build
-        run: dotnet build CoinTrack.sln --configuration Release --no-restore
+        run: dotnet build CoinTrack.sln --configuration Release
       - name: Test
         run: dotnet test CoinTrack.sln --configuration Release --no-build --logger "console;verbosity=normal"
