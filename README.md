@@ -1,60 +1,63 @@
 # CoinTrack
 
-Aplicación web de finanzas personales construida con ASP.NET Core MVC, .NET 10, Entity Framework Core y SQLite.
+Aplicación web de finanzas personales construida con ASP.NET Core MVC, C# .NET 10 LTS, Entity Framework Core 10 y SQLite.
 
 ## Requisitos
 
 - .NET SDK 10.0
 - Git
 
-## Ejecutar
+## Ejecutar localmente
 
 ```bash
 git clone https://github.com/ArturoJM0A1/CoinTrack-.git
 cd CoinTrack-
-dotnet restore
+dotnet restore CoinTrack.sln
 dotnet run --project src/CoinTrack.Web
 ```
 
-La aplicación crea el archivo SQLite `cointrack.db` en el directorio de datos de la aplicación al iniciar. Abre la URL que muestra ASP.NET Core en la consola.
+Abre la dirección local que ASP.NET Core muestra en la consola. La base de datos `cointrack.db` se crea y migra automáticamente al iniciar; el archivo se mantiene en el directorio de trabajo y está excluido de Git.
 
 ## Pruebas
 
 ```bash
-dotnet test
+dotnet test CoinTrack.sln --configuration Release
 ```
+
+Las pruebas usan SQLite en memoria y ejercitan depósitos, retiros, aportaciones, reglas de saldo, idempotencia y proyecciones mensuales.
 
 ## Estructura
 
-- `src/CoinTrack.Web/Models`: entidades y modelos de entrada.
-- `src/CoinTrack.Web/Interfaces`: contratos de servicios.
-- `src/CoinTrack.Web/Services`: reglas de negocio, operaciones financieras y proyecciones.
-- `src/CoinTrack.Web/Data`: DbContext, configuración de persistencia e inicialización.
-- `src/CoinTrack.Web/Validators`: validaciones de dominio.
-- `src/CoinTrack.Web/Controllers` y `Views`: presentación MVC.
-- `tests/CoinTrack.Tests`: pruebas unitarias e integración ligera de reglas financieras.
+- `Models`: entidades `Account`, `Goal`, `Transaction`, comandos, formularios y modelos de resumen.
+- `Interfaces`: contratos de los servicios.
+- `Services`: operaciones financieras, resumen y proyección de ahorro.
+- `Data`: `AppDbContext`, inicializador y migraciones EF Core.
+- `Validators`: validaciones de dominio.
+- `Controllers` y `Views`: endpoints MVC y pantallas web.
+- `wwwroot/css`: estilos de interfaz.
+- `tests/CoinTrack.Tests`: pruebas automatizadas.
 
-## Reglas financieras
+## Reglas e integridad monetaria
 
-- Los importes monetarios se representan con `decimal`; la persistencia SQLite serializa los importes como texto decimal invariante para evitar conversiones a punto flotante binario.
-- Depósitos, retiros y aportaciones se guardan en un historial inmutable de movimientos.
-- Retiros y aportaciones se ejecutan en una transacción SQLite; si cualquier validación falla, no se persiste ningún cambio.
-- Cada envío de movimiento incluye una clave de idempotencia única para rechazar reintentos duplicados.
-- El saldo de la cuenta se actualiza dentro de la misma transacción que registra el movimiento.
-- Las metas no admiten objetivos no positivos. Los excedentes se permiten solo si la meta tiene habilitada esa opción.
+- Todo importe se representa en C# con `decimal`. SQLite almacena los importes serializados como texto decimal invariante mediante un `ValueConverter`, evitando aproximaciones binarias de `REAL`.
+- Cada depósito, retiro o aportación genera un registro inmutable en el historial.
+- Retiros y aportaciones actualizan la cuenta y, en su caso, la meta dentro de una transacción de base de datos.
+- El número de versión de la cuenta actúa como token de concurrencia. La clave de idempotencia tiene un índice único para rechazar envíos duplicados.
+- Las metas requieren un objetivo positivo. No aceptan excedentes salvo que se active explícitamente esa opción.
+- Para evitar sumar importes de monedas incompatibles, una instalación usa una sola moneda base. La primera cuenta determina la moneda de las demás; no se realiza conversión cambiaria.
 
-## Base de datos y migraciones
+## Migraciones
 
-La aplicación usa SQLite por defecto. El esquema inicial se crea de forma automática al iniciar mediante EF Core. Para administrar migraciones explícitas, instala la herramienta y ejecuta:
+La migración inicial está incluida y se aplica automáticamente al arrancar con `Database.Migrate()`. Para crear una migración adicional después de modificar los modelos:
 
 ```bash
 dotnet tool install --global dotnet-ef
-dotnet ef migrations add InitialCreate --project src/CoinTrack.Web --startup-project src/CoinTrack.Web
+dotnet ef migrations add NombreDelCambio --project src/CoinTrack.Web --startup-project src/CoinTrack.Web
 dotnet ef database update --project src/CoinTrack.Web --startup-project src/CoinTrack.Web
 ```
 
-El archivo de base de datos es local y está excluido del control de versiones. Conserva una copia de seguridad antes de actualizar el esquema en instalaciones con datos reales.
+Antes de aplicar cambios de esquema en una instalación con datos, haz una copia de seguridad de `cointrack.db`.
 
-## Notas
+## Alcance
 
-La solución es un punto de partida funcional para un usuario local. No incluye autenticación multiusuario, sincronización en la nube ni integración bancaria. No introduzcas credenciales ni datos bancarios reales en el repositorio.
+CoinTrack es una aplicación local de un usuario. Esta primera versión no incluye autenticación, sincronización en la nube ni conexión con instituciones bancarias. No almacenes contraseñas ni credenciales financieras en el repositorio.

@@ -1,11 +1,16 @@
 using CoinTrack.Web.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 namespace CoinTrack.Web.Data.Migrations;
+
 [DbContext(typeof(AppDbContext))]
 [Migration("202612270001_InitialCreate")]
 public sealed class InitialCreate : Migration
 {
+    protected override void BuildTargetModel(ModelBuilder modelBuilder) =>
+        MigrationModelBuilder.Configure(modelBuilder);
+
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable("Accounts",
@@ -18,6 +23,7 @@ public sealed class InitialCreate : Migration
                 CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Version = table.Column<int>(type: "INTEGER", nullable: false)
             }, constraints: table => table.PrimaryKey("PK_Accounts", x => x.Id));
+
         migrationBuilder.CreateTable("Goals",
             columns: table => new
             {
@@ -35,6 +41,7 @@ public sealed class InitialCreate : Migration
                 table.PrimaryKey("PK_Goals", x => x.Id);
                 table.ForeignKey("FK_Goals_Accounts_AccountId", x => x.AccountId, "Accounts", "Id", onDelete: ReferentialAction.Restrict);
             });
+
         migrationBuilder.CreateTable("Transactions",
             columns: table => new
             {
@@ -52,11 +59,13 @@ public sealed class InitialCreate : Migration
                 table.ForeignKey("FK_Transactions_Accounts_AccountId", x => x.AccountId, "Accounts", "Id", onDelete: ReferentialAction.Restrict);
                 table.ForeignKey("FK_Transactions_Goals_GoalId", x => x.GoalId, "Goals", "Id", onDelete: ReferentialAction.Restrict);
             });
+
         migrationBuilder.CreateIndex("IX_Goals_AccountId", "Goals", "AccountId");
         migrationBuilder.CreateIndex("IX_Transactions_AccountId", "Transactions", "AccountId");
         migrationBuilder.CreateIndex("IX_Transactions_GoalId", "Transactions", "GoalId");
         migrationBuilder.CreateIndex("IX_Transactions_IdempotencyKey", "Transactions", "IdempotencyKey", unique: true);
     }
+
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropTable("Transactions");

@@ -15,11 +15,15 @@ public sealed class AccountService(AppDbContext database) : IAccountService
             throw new FinancialRuleException("El nombre de la cuenta debe tener entre 1 y 80 caracteres.");
         FinancialValidator.EnsureCurrency(command.Currency);
         FinancialValidator.EnsureNonNegativeAmount(command.InitialBalance, "El saldo inicial");
+        var currency = command.Currency.Trim().ToUpperInvariant();
+        var existingCurrency = await database.Accounts.Select(x => x.Currency).FirstOrDefaultAsync(cancellationToken);
+        if (existingCurrency is not null && !string.Equals(existingCurrency, currency, StringComparison.OrdinalIgnoreCase))
+            throw new FinancialRuleException($"CoinTrack usa una moneda base por instalación ({existingCurrency}). No se pueden sumar cuentas con monedas diferentes sin conversión cambiaria.");
 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var account = new Account
         {
-            Name = command.Name.Trim(), Currency = command.Currency.Trim().ToUpperInvariant(),
+            Name = command.Name.Trim(), Currency = currency,
             CurrentBalance = command.InitialBalance, CreatedAt = DateTime.UtcNow
         };
         database.Accounts.Add(account);

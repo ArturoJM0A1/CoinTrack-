@@ -20,5 +20,5 @@ public static class FinancialValidator
             throw new FinancialRuleException("La moneda debe ser un código de tres letras, por ejemplo MXN.");
     }
 }
-public sealed class FinancialRuleException(string message) : Exception(message);
-public sealed class DuplicateOperationException(string message) : Exception(message);
+public sealed class FinancialRuleException(string message) : Exception(message) { }
+public sealed class DuplicateOperationException(string message) : Exception(message) { }
